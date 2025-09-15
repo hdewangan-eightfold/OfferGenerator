@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offer Letter - <span th:text="${candidateName}">Candidate</span></title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .highlight { background-color: yellow; font-weight: bold; }
+        .signature { margin-top: 50px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 th:text="${companyName}">Company Name</h1>
+        <h2>Job Offer Letter</h2>
+    </div>
+    
+    <p>Dear <span class="highlight" th:text="${candidateName}">Candidate Name</span>,</p>
+    
+    <p>We are pleased to offer you the position of <span class="highlight" th:text="${position}">Position</span> at <span th:text="${companyName}">Company</span>.</p>
+    
+    <h3>Position Details:</h3>
+    <ul>
+        <li><strong>Position:</strong> <span class="highlight" th:text="${position}">Position</span></li>
+        <li><strong>Annual Salary:</strong> <span class="highlight" th:text="'$' + ${salary}">Salary</span></li>
+        <li><strong>Start Date:</strong> <span class="highlight" th:text="${startDate}">Start Date</span></li>
+        <li th:if="${signingBonus}"><strong>Signing Bonus:</strong> <span class="highlight" th:text="'$' + ${signingBonus}">Bonus</span></li>
+        <li th:if="${reportingManager}"><strong>Reporting Manager:</strong> <span class="highlight" th:text="${reportingManager}">Manager</span></li>
+    </ul>
+    
+    <p>This offer is contingent upon successful completion of background checks and reference verification.</p>
+    
+    <p>Please confirm your acceptance by signing and returning this letter by [Date].</p>
+    
+    <div class="signature">
+        <p>Sincerely,<br>
+        HR Department<br>
+        <span th:text="${companyName}">Company Name</span></p>
+        
+        <br><br>
+        <p>Accepted by: ___________________________ Date: ___________<br>
+        <span class="highlight" th:text="${candidateName}">Candidate Name</span></p>
+    </div>
+</body>
+</html>

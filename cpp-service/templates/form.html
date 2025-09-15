@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_config.name }} - Generate Offer Letter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.05em;
+        }
+        
+        .form-group label.required::after {
+            content: ' *';
+            color: #e74c3c;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .template-selection {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        
+        .template-selection h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+        }
+        
+        .cpp-badge {
+            display: inline-block;
+            background: #00599C;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 20px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                min-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ app_config.name }}<span class="cpp-badge">C++</span></h1>
+            <p>🚀 High-performance offer letter generator using Crow framework and Inja templates</p>
+        </div>
+        
+        <div class="form-container">
+            <!-- Template Selection -->
+            <div class="template-selection">
+                <h3>Choose Template</h3>
+                <div class="form-group">
+                    <select name="template_name" id="template_name">
+                        {% for template in available_templates %}
+                        <option value="{{ template.name }}" 
+                                {% if template.name == default_template %}selected{% endif %}>
+                            {{ template.description }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Dynamic Form Fields -->
+            <form id="offerForm" method="POST" action="/api/generate-offer">
+                <div id="formFields">
+                    {% for field in all_fields %}
+                    <div class="form-group">
+                        <label for="{{ field.name }}" {% if field.required %}class="required"{% endif %}>
+                            {{ field.label }}
+                        </label>
+                        
+                        {% if field.type == "text" %}
+                        <input type="text" 
+                               id="{{ field.name }}" 
+                               name="{{ field.name }}"
+                               {% if field.required %}required{% endif %}
+                               value="{{ form_data[field.name] | default('') }}"
+                               placeholder="Enter {{ field.label | lower }}">
+                        
+                        {% elif field.type == "number" %}
+                        <input type="number" 
+                               id="{{ field.name }}" 
+                               name="{{ field.name }}"
+                               {% if field.required %}required{% endif %}
+                               value="{{ form_data[field.name] | default('') }}"
+                               placeholder="Enter {{ field.label | lower }}"
+                               step="0.01">
+                        
+                        {% elif field.type == "date" %}
+                        <input type="date" 
+                               id="{{ field.name }}" 
+                               name="{{ field.name }}"
+                               {% if field.required %}required{% endif %}
+                               value="{{ form_data[field.name] | default('') }}">
+                        
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- API Demo Buttons -->
+                <div class="buttons">
+                    <button type="button" onclick="generateOfferAPI()" class="btn btn-primary">
+                        🎯 Generate Offer (API)
+                    </button>
+                    <button type="button" onclick="previewTemplate()" class="btn btn-secondary">
+                        👁️ Preview Template
+                    </button>
+                    <button type="button" onclick="testHealthCheck()" class="btn btn-secondary">
+                        ❤️ Health Check
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Results Display -->
+            <div id="results" style="margin-top: 30px; display: none;">
+                <h3>API Response:</h3>
+                <div id="resultsContent" style="background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #dee2e6; max-height: 500px; overflow-y: auto;">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Collect form data
+        function collectFormData() {
+            const formData = {};
+            const formFields = document.querySelectorAll('#formFields input, #formFields select');
+            
+            formFields.forEach(field => {
+                if (field.value.trim()) {
+                    formData[field.name] = field.value.trim();
+                }
+            });
+            
+            // Add template name
+            const templateName = document.getElementById('template_name').value;
+            if (templateName) {
+                formData.template_name = templateName;
+            }
+            
+            return formData;
+        }
+        
+        // Show results
+        function showResults(data, title = 'API Response') {
+            const resultsDiv = document.getElementById('results');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            resultsContent.innerHTML = '<h4>' + title + '</h4><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Generate offer via API
+        async function generateOfferAPI() {
+            const formData = collectFormData();
+            
+            try {
+                const response = await fetch('/api/generate-offer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                showResults(result, 'Offer Generation Result');
+                
+            } catch (error) {
+                showResults({ error: 'Failed to generate offer: ' + error.message }, 'Error');
+            }
+        }
+        
+        // Preview template
+        async function previewTemplate() {
+            const templateName = document.getElementById('template_name').value;
+            
+            try {
+                const response = await fetch(`/api/templates/${templateName}/preview`);
+                const result = await response.json();
+                showResults(result, 'Template Preview');
+                
+            } catch (error) {
+                showResults({ error: 'Failed to preview template: ' + error.message }, 'Error');
+            }
+        }
+        
+        // Test health check
+        async function testHealthCheck() {
+            try {
+                const response = await fetch('/health');
+                const result = await response.json();
+                showResults(result, 'Health Check');
+                
+            } catch (error) {
+                showResults({ error: 'Health check failed: ' + error.message }, 'Error');
+            }
+        }
+        
+        // Load saved form data from localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            const formFields = document.querySelectorAll('#formFields input');
+            formFields.forEach(field => {
+                const savedValue = localStorage.getItem(`cpp_offer_form_${field.name}`);
+                if (savedValue && !field.value) {
+                    field.value = savedValue;
+                }
+                
+                // Save on change
+                field.addEventListener('change', () => {
+                    localStorage.setItem(`cpp_offer_form_${field.name}`, field.value);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+    "app": {
+        "name": "Offer Letter Generator",
+        "port": 18080,
+        "debug": true
+    },
+    "default_fields": [
+        {
+            "name": "candidate_name",
+            "type": "text",
+            "label": "Candidate Name",
+            "required": true
+        },
+        {
+            "name": "position",
+            "type": "text",
+            "label": "Position",
+            "required": true
+        },
+        {
+            "name": "salary",
+            "type": "number",
+            "label": "Annual Salary",
+            "required": true
+        },
+        {
+            "name": "start_date",
+            "type": "date",
+            "label": "Start Date",
+            "required": true
+        },
+        {
+            "name": "company_name",
+            "type": "text",
+            "label": "Company Name",
+            "required": true
+        }
+    ],
+    "custom_fields": [
+        {
+            "name": "signing_bonus",
+            "type": "number",
+            "label": "Signing Bonus",
+            "required": false
+        },
+        {
+            "name": "reporting_manager",
+            "type": "text",
+            "label": "Reporting Manager",
+            "required": false
+        }
+    ],
+    "templates": {
+        "default_template": "standard_offer.html",
+        "available_templates": [
+            {
+                "name": "standard_offer.html",
+                "description": "Standard offer letter template"
+            },
+            {
+                "name": "executive_offer.html",
+                "description": "Executive level offer template"
+            },
+            {
+                "name": "internship_offer.html",
+                "description": "Internship offer template"
+            }
+        ]
+    }
+}

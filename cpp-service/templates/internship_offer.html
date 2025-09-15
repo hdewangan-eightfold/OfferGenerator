@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internship Offer Letter - {{ candidate_name }}</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            max-width: 750px; 
+            margin: 0 auto; 
+            padding: 30px;
+            background: #fafafa;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .cpp-powered {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #00599C;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7em;
+            font-family: monospace;
+            font-weight: bold;
+        }
+        .header { 
+            text-align: center; 
+            margin-bottom: 30px;
+            color: #2980b9;
+        }
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+        .header .program {
+            font-size: 1.2em;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .highlight { 
+            background-color: #fff3cd; 
+            font-weight: bold; 
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1px solid #ffeaa7;
+        }
+        .internship-info {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .internship-info h3 {
+            margin-top: 0;
+            font-size: 1.3em;
+        }
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .detail-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #6c5ce7;
+        }
+        .detail-item strong {
+            color: #2d3436;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .learning-objectives {
+            background: #e8f5e8;
+            border: 1px solid #27ae60;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .learning-objectives h3 {
+            color: #27ae60;
+            margin-top: 0;
+        }
+        .signature { 
+            margin-top: 40px; 
+            border-top: 2px solid #ddd;
+            padding-top: 20px;
+        }
+        .welcome-note {
+            background: #fff5f5;
+            border: 1px solid #ff7675;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            text-align: center;
+            color: #d63031;
+            font-weight: bold;
+        }
+        .tech-stack {
+            background: #f1f2f6;
+            border-left: 4px solid #00599C;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .tech-stack h4 {
+            color: #00599C;
+            margin-top: 0;
+        }
+        @media (max-width: 600px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="cpp-powered">C++ Powered</div>
+        
+        <div class="header">
+            <h1>{{ company_name }}</h1>
+            <div class="program">🎓 High-Performance Internship Program 2024</div>
+        </div>
+        
+        <div class="welcome-note">
+            🎉 Welcome to our C++ Engineering Internship Program!
+        </div>
+        
+        <p>Dear <span class="highlight">{{ candidate_name }}</span>,</p>
+        
+        <p>Congratulations! We are thrilled to offer you an internship position as <span class="highlight">{{ position }}</span> at {{ company_name }}. After reviewing your application and technical interviews, we believe you will be an exceptional addition to our high-performance systems team.</p>
+        
+        <div class="internship-info">
+            <h3>🚀 Advanced Internship Program Details</h3>
+            <p>Our internship program focuses on high-performance computing, systems programming, and real-world C++ development. You'll work on mission-critical applications that serve millions of users worldwide.</p>
+        </div>
+        
+        <div class="tech-stack">
+            <h4>🔧 Technology Stack You'll Master</h4>
+            <p><strong>Languages:</strong> C++17/20, Python, Assembly<br>
+            <strong>Frameworks:</strong> Crow, Boost, Qt, CMake<br>
+            <strong>Tools:</strong> GCC, Clang, Valgrind, GDB, Docker<br>
+            <strong>Systems:</strong> Linux, distributed systems, microservices</p>
+        </div>
+        
+        <div class="details-grid">
+            <div class="detail-item">
+                <strong>Position:</strong>
+                <span class="highlight">{{ position }}</span>
+            </div>
+            
+            <div class="detail-item">
+                <strong>Duration:</strong>
+                Starting <span class="highlight">{{ start_date }}</span><br>
+                (16-week intensive program)
+            </div>
+            
+            <div class="detail-item">
+                <strong>Compensation:</strong>
+                <span class="highlight">${{ salary }}</span> per month<br>
+                Plus performance bonuses
+            </div>
+            
+            {% if reporting_manager %}
+            <div class="detail-item">
+                <strong>Senior Engineer Mentor:</strong>
+                <span class="highlight">{{ reporting_manager }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="detail-item">
+                <strong>Work Schedule:</strong>
+                Full-time (40 hours/week)<br>
+                Core hours: 10 AM - 4 PM
+            </div>
+            
+            <div class="detail-item">
+                <strong>Location:</strong>
+                {{ company_name }} Engineering Hub<br>
+                Hybrid work model available
+            </div>
+        </div>
+        
+        <div class="learning-objectives">
+            <h3>📚 Technical Learning Objectives</h3>
+            <ul>
+                <li><strong>Systems Programming:</strong> Low-level C++ development, memory management, performance optimization</li>
+                <li><strong>Concurrency:</strong> Multi-threading, async programming, lock-free data structures</li>
+                <li><strong>Network Programming:</strong> Socket programming, HTTP servers, distributed systems</li>
+                <li><strong>Performance Engineering:</strong> Profiling, benchmarking, SIMD optimization</li>
+                <li><strong>Modern C++:</strong> C++17/20 features, template metaprogramming, concepts</li>
+                <li><strong>DevOps Integration:</strong> CI/CD pipelines, containerization, monitoring</li>
+            </ul>
+        </div>
+        
+        <h3>🎯 Program Highlights</h3>
+        <ul>
+            <li>Work on production systems serving 10M+ requests per day</li>
+            <li>Contribute to open-source C++ libraries and frameworks</li>
+            <li>Participate in code reviews with senior architects</li>
+            <li>Present your optimizations to the engineering leadership team</li>
+            <li>Access to premium development tools and hardware</li>
+            <li>Mentorship from C++ standards committee members</li>
+        </ul>
+        
+        {% if signing_bonus %}
+        <p><strong>Technology Stipend:</strong> You will receive <span class="highlight">${{ signing_bonus }}</span> for development setup, books, and conference attendance.</p>
+        {% endif %}
+        
+        <p><strong>Next Steps:</strong></p>
+        <ol>
+            <li>Confirm acceptance by <strong>[Date - 1 week from offer]</strong></li>
+            <li>Complete technical onboarding assessment</li>
+            <li>Set up development environment (we'll provide detailed setup guide)</li>
+            <li>Join our intern Slack channel and technical forums</li>
+            <li>Attend virtual C++ architecture deep-dive session</li>
+        </ol>
+        
+        <p>We're excited to have you join our engineering team and contribute to building the next generation of high-performance systems. This internship will provide you with invaluable experience in enterprise C++ development and system architecture.</p>
+        
+        <div class="signature">
+            <p>Welcome to the future of high-performance computing!</p>
+            
+            <br>
+            <p><strong>Senior Engineering Manager</strong><br>
+            {{ company_name }}<br>
+            Email: engineering-interns@{{ company_name | lower | replace(" ", "") }}.com</p>
+            
+            <br><br>
+            <p><strong>Acceptance:</strong><br>
+            I, <span class="highlight">{{ candidate_name }}</span>, accept this C++ engineering internship offer and agree to the terms outlined above.</p>
+            
+            <br>
+            <p>Signature: _________________________ Date: ___________</p>
+        </div>
+    </div>
+</body>
+</html>

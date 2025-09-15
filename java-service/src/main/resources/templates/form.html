@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appConfig.name} + ' - Generate Offer Letter'">Offer Letter Generator - Generate Offer Letter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.05em;
+        }
+        
+        .form-group label.required::after {
+            content: ' *';
+            color: #e74c3c;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .template-selection {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        
+        .template-selection h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .success {
+            background: #efe;
+            color: #363;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .preview-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .preview-content {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${appConfig.name}">Offer Letter Generator</h1>
+            <p>Generate professional offer letters with customizable templates</p>
+        </div>
+        
+        <div class="form-container">
+            <!-- Error/Success Messages -->
+            <div th:if="${error}" class="error" th:text="${error}"></div>
+            <div th:if="${success}" class="success" th:text="${success}"></div>
+            
+            <form id="offerForm" method="POST" action="/">
+                <!-- Template Selection -->
+                <div class="template-selection">
+                    <h3>Choose Template</h3>
+                    <div class="form-group">
+                        <select name="templateName" id="templateName">
+                            <option th:each="template : ${availableTemplates}" 
+                                    th:value="${template.name}"
+                                    th:text="${template.description}"
+                                    th:selected="${template.name == defaultTemplate}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Dynamic Form Fields -->
+                <div id="formFields">
+                    <div th:each="field : ${allFields}" class="form-group">
+                        <label th:for="${field.name}" 
+                               th:class="${field.required} ? 'required' : ''"
+                               th:text="${field.label}">Field Label</label>
+                        
+                        <div th:switch="${field.type}">
+                            <!-- Text Input -->
+                            <input th:case="'text'" 
+                                   type="text" 
+                                   th:id="${field.name}" 
+                                   th:name="${field.name}"
+                                   th:required="${field.required}"
+                                   th:value="${formData.get(field.name)}"
+                                   th:placeholder="'Enter ' + ${#strings.toLowerCase(field.label)}">
+                            
+                            <!-- Number Input -->
+                            <input th:case="'number'" 
+                                   type="number" 
+                                   th:id="${field.name}" 
+                                   th:name="${field.name}"
+                                   th:required="${field.required}"
+                                   th:value="${formData.get(field.name)}"
+                                   th:placeholder="'Enter ' + ${#strings.toLowerCase(field.label)}"
+                                   step="0.01">
+                            
+                            <!-- Date Input -->
+                            <input th:case="'date'" 
+                                   type="date" 
+                                   th:id="${field.name}" 
+                                   th:name="${field.name}"
+                                   th:required="${field.required}"
+                                   th:value="${formData.get(field.name)}">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Submit Buttons -->
+                <div class="buttons">
+                    <button type="submit" name="action" value="generate" class="btn btn-primary">
+                        🎯 Generate Offer Letter
+                    </button>
+                    <button type="submit" name="action" value="preview" class="btn btn-secondary">
+                        👁️ Preview Template
+                    </button>
+                    <button type="button" onclick="resetForm()" class="btn btn-secondary">
+                        🔄 Reset Form
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Loading Animation -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating your offer letter...</p>
+            </div>
+            
+            <!-- Preview Section -->
+            <div th:if="${generatedOffer}" class="preview-section">
+                <h3>Generated Offer Letter</h3>
+                <div class="preview-content" th:utext="${generatedOffer.html}"></div>
+                <div class="buttons" style="margin-top: 20px;">
+                    <button onclick="printOffer()" class="btn btn-primary">🖨️ Print</button>
+                    <button onclick="copyToClipboard()" class="btn btn-secondary">📋 Copy HTML</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Form submission with loading animation
+        document.getElementById('offerForm').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+        });
+        
+        // Reset form function
+        function resetForm() {
+            if (confirm('Are you sure you want to reset the form? All data will be lost.')) {
+                document.getElementById('offerForm').reset();
+            }
+        }
+        
+        // Print offer function
+        function printOffer() {
+            const offerContent = document.querySelector('.preview-content').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Offer Letter</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            .highlight { background-color: #ffff99; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>${offerContent}</body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
+        // Copy to clipboard function
+        function copyToClipboard() {
+            const offerContent = document.querySelector('.preview-content').innerHTML;
+            navigator.clipboard.writeText(offerContent).then(() => {
+                alert('Offer letter HTML copied to clipboard!');
+            }).catch(() => {
+                alert('Failed to copy to clipboard. Please try again.');
+            });
+        }
+        
+        // Auto-save form data to localStorage
+        const formFields = document.querySelectorAll('#formFields input, #formFields select');
+        formFields.forEach(field => {
+            // Load saved data
+            const savedValue = localStorage.getItem(`offer_form_${field.name}`);
+            if (savedValue && !field.value) {
+                field.value = savedValue;
+            }
+            
+            // Save on change
+            field.addEventListener('change', () => {
+                localStorage.setItem(`offer_form_${field.name}`, field.value);
+            });
+        });
+        
+        // Clear localStorage on successful generation
+        if (document.querySelector('.preview-section')) {
+            Object.keys(localStorage).forEach(key => {
+                if (key.startsWith('offer_form_')) {
+                    localStorage.removeItem(key);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offer Letter - {{ candidate_name }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .highlight { background-color: yellow; font-weight: bold; }
+        .signature { margin-top: 50px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ company_name }}</h1>
+        <h2>Job Offer Letter</h2>
+    </div>
+    
+    <p>Dear <span class="highlight">{{ candidate_name }}</span>,</p>
+    
+    <p>We are pleased to offer you the position of <span class="highlight">{{ position }}</span> at {{ company_name }}.</p>
+    
+    <h3>Position Details:</h3>
+    <ul>
+        <li><strong>Position:</strong> <span class="highlight">{{ position }}</span></li>
+        <li><strong>Annual Salary:</strong> <span class="highlight">${{ salary }}</span></li>
+        <li><strong>Start Date:</strong> <span class="highlight">{{ start_date }}</span></li>
+        {% if signing_bonus %}
+        <li><strong>Signing Bonus:</strong> <span class="highlight">${{ signing_bonus }}</span></li>
+        {% endif %}
+        {% if reporting_manager %}
+        <li><strong>Reporting Manager:</strong> <span class="highlight">{{ reporting_manager }}</span></li>
+        {% endif %}
+    </ul>
+    
+    <p>This offer is contingent upon successful completion of background checks and reference verification.</p>
+    
+    <p>Please confirm your acceptance by signing and returning this letter by [Date].</p>
+    
+    <div class="signature">
+        <p>Sincerely,<br>
+        HR Department<br>
+        {{ company_name }}</p>
+        
+        <br><br>
+        <p>Accepted by: ___________________________ Date: ___________<br>
+        <span class="highlight">{{ candidate_name }}</span></p>
+    </div>
+</body>
+</html>
