@@ -134,15 +134,70 @@
             transform: translateY(-2px);
         }
         
-        .cpp-badge {
-            display: inline-block;
-            background: #00599C;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 0.8em;
-            font-weight: bold;
-            margin-left: 10px;
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .success {
+            background: #efe;
+            color: #363;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .preview-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .preview-content {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
         }
         
         @media (max-width: 768px) {
@@ -164,28 +219,41 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>{{ app_config.name }}<span class="cpp-badge">C++</span></h1>
-            <p>🚀 High-performance offer letter generator using Crow framework and Inja templates</p>
+            <h1>{{ app_config.name }}</h1>
+            <p>Generate professional offer letters with customizable templates</p>
         </div>
         
         <div class="form-container">
-            <!-- Template Selection -->
-            <div class="template-selection">
-                <h3>Choose Template</h3>
-                <div class="form-group">
-                    <select name="template_name" id="template_name">
-                        {% for template in available_templates %}
-                        <option value="{{ template.name }}" 
-                                {% if template.name == default_template %}selected{% endif %}>
-                            {{ template.description }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
+            <!-- Error/Success Messages -->
+            {% if error %}
+            <div class="error">
+                {{ error }}
             </div>
+            {% endif %}
             
-            <!-- Dynamic Form Fields -->
-            <form id="offerForm" method="POST" action="/api/generate-offer">
+            {% if success %}
+            <div class="success">
+                {{ success }}
+            </div>
+            {% endif %}
+            
+            <form id="offerForm" method="POST" action="/">
+                <!-- Template Selection -->
+                <div class="template-selection">
+                    <h3>Choose Template</h3>
+                    <div class="form-group">
+                        <select name="template_name" id="template_name">
+                            {% for template in available_templates %}
+                            <option value="{{ template.name }}" 
+                                    {% if template.name == default_template %}selected{% endif %}>
+                                {{ template.description }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Dynamic Form Fields -->
                 <div id="formFields">
                     {% for field in all_fields %}
                     <div class="form-group">
@@ -222,122 +290,108 @@
                     {% endfor %}
                 </div>
                 
-                <!-- API Demo Buttons -->
+                <!-- Submit Buttons -->
                 <div class="buttons">
-                    <button type="button" onclick="generateOfferAPI()" class="btn btn-primary">
-                        🎯 Generate Offer (API)
+                    <button type="submit" name="action" value="generate" class="btn btn-primary">
+                        🎯 Generate Offer Letter
                     </button>
-                    <button type="button" onclick="previewTemplate()" class="btn btn-secondary">
+                    <button type="submit" name="action" value="preview" class="btn btn-secondary">
                         👁️ Preview Template
                     </button>
-                    <button type="button" onclick="testHealthCheck()" class="btn btn-secondary">
-                        ❤️ Health Check
+                    <button type="button" onclick="resetForm()" class="btn btn-secondary">
+                        🔄 Reset Form
                     </button>
                 </div>
             </form>
             
-            <!-- Results Display -->
-            <div id="results" style="margin-top: 30px; display: none;">
-                <h3>API Response:</h3>
-                <div id="resultsContent" style="background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #dee2e6; max-height: 500px; overflow-y: auto;">
+            <!-- Loading Animation -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating your offer letter...</p>
+            </div>
+            
+            <!-- Preview Section -->
+            {% if generated_offer %}
+            <div class="preview-section">
+                <h3>Generated Offer Letter</h3>
+                <div class="preview-content">
+                    {{ generated_offer.html | safe }}
+                </div>
+                <div class="buttons" style="margin-top: 20px;">
+                    <button onclick="printOffer()" class="btn btn-primary">🖨️ Print</button>
+                    <button onclick="copyToClipboard()" class="btn btn-secondary">📋 Copy HTML</button>
                 </div>
             </div>
+            {% endif %}
         </div>
     </div>
     
     <script>
-        // Collect form data
-        function collectFormData() {
-            const formData = {};
-            const formFields = document.querySelectorAll('#formFields input, #formFields select');
-            
-            formFields.forEach(field => {
-                if (field.value.trim()) {
-                    formData[field.name] = field.value.trim();
-                }
+        // Form submission with loading animation
+        document.getElementById('offerForm').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+        });
+        
+        // Reset form function
+        function resetForm() {
+            if (confirm('Are you sure you want to reset the form? All data will be lost.')) {
+                document.getElementById('offerForm').reset();
+            }
+        }
+        
+        // Print offer function
+        function printOffer() {
+            const offerContent = document.querySelector('.preview-content').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Offer Letter</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            .highlight { background-color: #ffff99; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>${offerContent}</body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
+        // Copy to clipboard function
+        function copyToClipboard() {
+            const offerContent = document.querySelector('.preview-content').innerHTML;
+            navigator.clipboard.writeText(offerContent).then(() => {
+                alert('Offer letter HTML copied to clipboard!');
+            }).catch(() => {
+                alert('Failed to copy to clipboard. Please try again.');
             });
-            
-            // Add template name
-            const templateName = document.getElementById('template_name').value;
-            if (templateName) {
-                formData.template_name = templateName;
+        }
+        
+        // Auto-save form data to localStorage
+        const formFields = document.querySelectorAll('#formFields input, #formFields select');
+        formFields.forEach(field => {
+            // Load saved data
+            const savedValue = localStorage.getItem(`offer_form_${field.name}`);
+            if (savedValue && !field.value) {
+                field.value = savedValue;
             }
             
-            return formData;
-        }
-        
-        // Show results
-        function showResults(data, title = 'API Response') {
-            const resultsDiv = document.getElementById('results');
-            const resultsContent = document.getElementById('resultsContent');
-            
-            resultsContent.innerHTML = '<h4>' + title + '</h4><pre>' + JSON.stringify(data, null, 2) + '</pre>';
-            resultsDiv.style.display = 'block';
-            resultsDiv.scrollIntoView({ behavior: 'smooth' });
-        }
-        
-        // Generate offer via API
-        async function generateOfferAPI() {
-            const formData = collectFormData();
-            
-            try {
-                const response = await fetch('/api/generate-offer', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(formData)
-                });
-                
-                const result = await response.json();
-                showResults(result, 'Offer Generation Result');
-                
-            } catch (error) {
-                showResults({ error: 'Failed to generate offer: ' + error.message }, 'Error');
-            }
-        }
-        
-        // Preview template
-        async function previewTemplate() {
-            const templateName = document.getElementById('template_name').value;
-            
-            try {
-                const response = await fetch(`/api/templates/${templateName}/preview`);
-                const result = await response.json();
-                showResults(result, 'Template Preview');
-                
-            } catch (error) {
-                showResults({ error: 'Failed to preview template: ' + error.message }, 'Error');
-            }
-        }
-        
-        // Test health check
-        async function testHealthCheck() {
-            try {
-                const response = await fetch('/health');
-                const result = await response.json();
-                showResults(result, 'Health Check');
-                
-            } catch (error) {
-                showResults({ error: 'Health check failed: ' + error.message }, 'Error');
-            }
-        }
-        
-        // Load saved form data from localStorage
-        document.addEventListener('DOMContentLoaded', function() {
-            const formFields = document.querySelectorAll('#formFields input');
-            formFields.forEach(field => {
-                const savedValue = localStorage.getItem(`cpp_offer_form_${field.name}`);
-                if (savedValue && !field.value) {
-                    field.value = savedValue;
-                }
-                
-                // Save on change
-                field.addEventListener('change', () => {
-                    localStorage.setItem(`cpp_offer_form_${field.name}`, field.value);
-                });
+            // Save on change
+            field.addEventListener('change', () => {
+                localStorage.setItem(`offer_form_${field.name}`, field.value);
             });
         });
+        
+        // Clear localStorage on successful generation
+        {% if generated_offer %}
+        Object.keys(localStorage).forEach(key => {
+            if (key.startsWith('offer_form_')) {
+                localStorage.removeItem(key);
+            }
+        });
+        {% endif %}
     </script>
 </body>
 </html>
